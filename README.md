@@ -42,19 +42,10 @@ Every push to `main` deploys the Worker. The Worker `web-tools` is connected to 
 | Build command | `npm run fe:build` |
 | Deploy command | `npx wrangler d1 migrations apply web-tools-url-shortener --remote && npx wrangler deploy` |
 
-The deploy command applies new D1 migrations before the new code goes live. CI (`.github/workflows/ci.yml`) runs tests, typecheck and `wrangler deploy --dry-run` on pushes and pull requests, but it does not deploy.
-
-### Pull request Previews
-
-Workers Builds uses `npx wrangler preview` for pull request branches. Previews
-share the `web-tools-url-shortener-preview` D1 database and use their own URL
-as the origin for short links.
-
-Before previewing changes that add a migration, apply it to the Preview database.
-
-```bash
-npx wrangler d1 migrations apply DB --remote --config wrangler.preview-migrations.toml
-```
+The deploy command applies new D1 migrations before the new code goes live.
+Cloudflare preview builds are disabled. The GitHub Actions **Test and build**
+check runs tests, typechecks, builds the frontend, and bundles the Worker with
+`wrangler deploy --dry-run` on pull requests and pushes to `main`.
 
 ### Manual
 
@@ -69,7 +60,6 @@ npm run cf:deploy
 1. Create the database with `npx wrangler d1 create web-tools-url-shortener` and put the returned `database_id` in `wrangler.toml`.
 2. Change `routes` and `PUBLIC_BASE_URL` in `wrangler.toml` to your domain. The domain's zone must be on Cloudflare with a proxied DNS record, or use a Custom Domain instead of a route.
 3. Apply migrations and deploy as above.
-4. For pull request Previews, create a separate `web-tools-url-shortener-preview` D1 database, set its ID in both Wrangler files, and apply the Preview migrations.
 
 ### Configuration
 
@@ -82,7 +72,7 @@ Settings are `[vars]` in `wrangler.toml` and ship with each deploy:
 | `MAX_ACTIVE_LINKS` | Cap on live links; new links get 503 above it. |
 | `RATE_LIMIT_PER_MINUTE`, `_PER_HOUR`, `_PER_DAY` | Link creations per client IP, counted in D1. |
 
-A cron trigger every 5 minutes deletes expired links and old rate-limit windows.
+A cron trigger at the start of each hour deletes expired links and old rate-limit windows.
 
 ### Turning tools on and off
 

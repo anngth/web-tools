@@ -14,9 +14,9 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = true
 
-# Replaces the Node cleanup interval (CLEANUP_INTERVAL_SECONDS=300).
+# Periodic cleanup for expired short links and rate-limit windows.
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["0 * * * *"]
 
 # Without PUBLIC_BASE_URL, links and canonical URLs use the request origin.
 [vars]
@@ -40,9 +40,3 @@ binding = "DB"
 database_name = "web-tools-url-shortener"
 database_id = "e497bb3c-5742-44e1-a7fd-3fa35706354e"
 migrations_dir = "src/worker/short-links/migrations"
-
-# Previews use their request origin and the Worker's default limits.
-[[previews.d1_databases]]
-binding = "DB"
-database_name = "web-tools-url-shortener-preview"
-database_id = "28032caa-4ceb-4c28-aeb9-4401e2e8bc6e"
