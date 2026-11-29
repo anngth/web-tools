@@ -15,9 +15,9 @@ the allowlist. With proxy trust disabled, it uses the direct peer address.
 
 ## Worker (production)
 
-`npm run cf:dev` builds `dist/` and runs the whole app on `http://127.0.0.1:8787`; `npm run fe:dev` proxies `/api` and `/s/` there. Apply local tables first with `wrangler d1 migrations apply web-tools-url-shortener --local`. `npm run cf:test` does not need a running Worker.
+`npm run cf:dev` builds `dist/` and runs the whole app on `http://127.0.0.1:8787`; `npm run fe:dev` proxies `/api` and `/s/` there. Apply local tables first with `wrangler d1 migrations apply DB --local`. `npm run cf:test` does not need a running Worker.
 
-`npm run cf:deploy` builds `dist/` and deploys. Before a deploy that adds a migration, run `wrangler d1 migrations apply web-tools-url-shortener --remote`. Limits and TTL are `[vars]` in `wrangler.toml`; `PUBLIC_BASE_URL` is optional there, since links default to the request origin. Remote Cloudflare changes are manual and are not part of CI.
+`npm run cf:deploy` builds `dist/` and deploys. Before a deploy that adds a migration, run `wrangler d1 migrations apply DB --remote`. Limits and TTL are `[vars]` in `wrangler.toml`; `PUBLIC_BASE_URL` is optional there, since links default to the request origin. Remote Cloudflare changes are manual and are not part of CI.
 
 `/internal/*` is the token-protected gateway the Docker server used. It answers 500 until `GATEWAY_TOKEN` is set with `wrangler secret put`. Remove it once Docker is gone.
 

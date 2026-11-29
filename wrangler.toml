@@ -37,6 +37,6 @@ invocation_logs = false
 
 [[d1_databases]]
 binding = "DB"
-database_name = "web-tools-url-shortener"
-database_id = "e497bb3c-5742-44e1-a7fd-3fa35706354e"
+database_name = "web-tools"
+database_id = "a4db50bc-c894-4819-82b9-53dccb30af43"
 migrations_dir = "src/worker/short-links/migrations"
