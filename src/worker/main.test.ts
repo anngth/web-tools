@@ -53,7 +53,7 @@ describe("Worker entry", () => {
 
     const ctx = createExecutionContext();
     worker.scheduled(
-      { scheduledTime: Date.parse("2026-07-12T00:00:00.000Z"), cron: "*/5 * * * *", noRetry() {} },
+      { scheduledTime: Date.parse("2026-07-12T00:00:00.000Z"), cron: "0 * * * *", noRetry() {} },
       workerEnv,
       ctx,
     );
@@ -75,7 +75,7 @@ describe("Worker entry", () => {
 
     const ctx = createExecutionContext();
     worker.scheduled(
-      { scheduledTime: Date.now(), cron: "*/5 * * * *", noRetry() {} },
+      { scheduledTime: Date.now(), cron: "0 * * * *", noRetry() {} },
       brokenEnv,
       ctx,
     );
