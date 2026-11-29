@@ -95,7 +95,9 @@ npx wrangler tail web-tools
 npx wrangler rollback
 ```
 
-Rollback restores the previous Worker code only; D1 migrations are not undone.
+A rollback redeploys an earlier Worker version with that version's bindings.
+For a code rollback across a D1 binding change, deploy the earlier code with
+the current `DB` binding. Roll back D1 migrations separately if needed.
 
 ## Docs
 
