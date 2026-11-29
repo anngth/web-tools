@@ -6,7 +6,7 @@ A React toolbox with a TOTP generator and a persistent URL shortener. Production
 
 ```bash
 npm install
-npx wrangler d1 migrations apply web-tools-url-shortener --local
+npx wrangler d1 migrations apply DB --local
 npm run cf:dev
 ```
 
@@ -40,7 +40,7 @@ Every push to `main` deploys the Worker. The Worker `web-tools` is connected to 
 | --- | --- |
 | Branch | `main` |
 | Build command | `npm run fe:build` |
-| Deploy command | `npx wrangler d1 migrations apply web-tools-url-shortener --remote && npx wrangler deploy` |
+| Deploy command | `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy` |
 
 The deploy command applies new D1 migrations before the new code goes live.
 Cloudflare preview builds are disabled. The GitHub Actions **Test and build**
@@ -51,13 +51,13 @@ check runs tests, typechecks, builds the frontend, and bundles the Worker with
 
 ```bash
 npx wrangler login
-npx wrangler d1 migrations apply web-tools-url-shortener --remote
+npx wrangler d1 migrations apply DB --remote
 npm run cf:deploy
 ```
 
 ### First setup on a new account
 
-1. Create the database with `npx wrangler d1 create web-tools-url-shortener` and put the returned `database_id` in `wrangler.toml`.
+1. Create the database with `npx wrangler d1 create web-tools` and put the returned `database_id` in `wrangler.toml`.
 2. Change `routes` and `PUBLIC_BASE_URL` in `wrangler.toml` to your domain. The domain's zone must be on Cloudflare with a proxied DNS record, or use a Custom Domain instead of a route.
 3. Apply migrations and deploy as above.
 
@@ -95,7 +95,9 @@ npx wrangler tail web-tools
 npx wrangler rollback
 ```
 
-Rollback restores the previous Worker code only; D1 migrations are not undone.
+A rollback redeploys an earlier Worker version with that version's bindings.
+For a code rollback across a D1 binding change, deploy the earlier code with
+the current `DB` binding. Roll back D1 migrations separately if needed.
 
 ## Docs
 
