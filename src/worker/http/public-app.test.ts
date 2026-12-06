@@ -120,6 +120,10 @@ describe("Worker public app", () => {
     expect(asset.status).toBe(200);
     expect(asset.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
     expect(asset.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(asset.headers.get("strict-transport-security")).toBe(
+      "max-age=31536000; includeSubDomains",
+    );
+    expect(asset.headers.get("permissions-policy")).toContain("camera=()");
     expect(await asset.text()).toBe("console.log(1)");
 
     const missing = await app().request("/assets/missing.js");

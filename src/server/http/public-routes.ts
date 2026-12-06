@@ -14,6 +14,11 @@ import type { ShortLinkBackend } from "../../shared/short-links/short-link-backe
 const MAX_JSON_BODY_BYTES = 16 * 1024;
 export const CONTENT_SECURITY_POLICY =
   "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'";
+/** Browsers ignore HSTS on plain HTTP, so local development is unaffected. */
+export const STRICT_TRANSPORT_SECURITY = "max-age=31536000; includeSubDomains";
+/** The app needs none of these features; clipboard writes stay allowed. */
+export const PERMISSIONS_POLICY =
+  "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
 
 export type PublicError =
   | "invalid_request"
@@ -66,6 +71,8 @@ export function createPublicRoutes(options: {
     context.header("X-Content-Type-Options", "nosniff");
     context.header("Referrer-Policy", "no-referrer");
     context.header("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+    context.header("Strict-Transport-Security", STRICT_TRANSPORT_SECURITY);
+    context.header("Permissions-Policy", PERMISSIONS_POLICY);
     await next();
   });
 

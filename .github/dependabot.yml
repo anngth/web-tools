@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # @cloudflare/vitest-pool-workers 0.23 requires vitest ^4.1, and
+      # @testing-library/jest-dom 8 requires vitest 5. Lift these once
+      # pool-workers supports vitest 5.
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+      - dependency-name: "@testing-library/jest-dom"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

@@ -434,6 +434,10 @@ describe("createPublicApp", () => {
     );
     expect(first.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(first.headers.get("Referrer-Policy")).toBe("no-referrer");
+    expect(first.headers.get("Strict-Transport-Security")).toBe(
+      "max-age=31536000; includeSubDomains",
+    );
+    expect(first.headers.get("Permissions-Policy")).toContain("camera=()");
     expect(first.headers.get("Content-Security-Policy")).toBe(
       "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'",
     );
