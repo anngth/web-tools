@@ -94,6 +94,11 @@ export function renderSitemap(
   });
 }
 
+/**
+ * Without PUBLIC_BASE_URL the origin comes from the request's Host header,
+ * which URL parsing lets through with quotes and angle brackets, so it is
+ * escaped. A real origin has none of these characters and is unchanged.
+ */
 export function renderSiteOrigin(source: string, origin: string): string {
-  return source.split(SITE_ORIGIN_PLACEHOLDER).join(origin);
+  return source.split(SITE_ORIGIN_PLACEHOLDER).join(escapeHtml(origin));
 }

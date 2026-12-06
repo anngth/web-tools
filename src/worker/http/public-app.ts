@@ -12,6 +12,7 @@ import {
   type MaxActiveLinksEnvironment,
   type RateLimitEnvironment,
 } from "../../server/http/limits-config";
+import { cacheControlFor } from "../../server/http/cache-control";
 import type { AppLogger } from "../../server/http/logger";
 import {
   createPublicRoutes,
@@ -41,16 +42,6 @@ function cloudflareClientKey(context: Context): string {
     throw new Error("CF-Connecting-IP is unavailable");
   }
   return address;
-}
-
-function cacheControlFor(path: string): string {
-  if (path === "/" || path.endsWith("/") || path.endsWith("/index.html")) {
-    return "no-store";
-  }
-  if (/-[a-zA-Z0-9_-]{8}\.[^/\\]+$/.test(path)) {
-    return "public, max-age=31536000, immutable";
-  }
-  return "no-cache";
 }
 
 /**

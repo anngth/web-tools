@@ -22,6 +22,7 @@ import {
   parseTrustedProxyIps,
   resolveClientKey,
 } from "./http/rate-limiter";
+import { validatePublicOrigin } from "./http/public-routes";
 import { StartupFailure, startupFailureReason } from "./startup-failure.ts";
 
 export { CLEANUP_INTERVAL_MS };
@@ -279,23 +280,11 @@ function validatePublicBaseUrl(
     return undefined;
   }
 
-  let url: URL;
   try {
-    url = new URL(value);
+    return validatePublicOrigin(value);
   } catch {
     throw new StartupFailure("public_base_url_invalid");
   }
-  if (
-    (url.protocol !== "http:" && url.protocol !== "https:") ||
-    url.username !== "" ||
-    url.password !== "" ||
-    url.pathname !== "/" ||
-    url.search !== "" ||
-    url.hash !== ""
-  ) {
-    throw new StartupFailure("public_base_url_invalid");
-  }
-  return url.origin;
 }
 
 const isEntrypoint =

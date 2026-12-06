@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderIndexHtml, renderSitemap } from "./index-html";
+import { renderIndexHtml, renderSiteOrigin, renderSitemap } from "./index-html";
 
 const source = `<html><head>
     <title>TOTP Generator | Web Tools</title>
@@ -103,3 +103,18 @@ describe("renderSitemap", () => {
   });
 });
 
+
+describe("renderSiteOrigin", () => {
+  it("leaves a real origin unchanged", () => {
+    expect(renderSiteOrigin('<a href="__SITE_ORIGIN__/x">', origin)).toBe(
+      '<a href="https://example.org/x">',
+    );
+  });
+
+  it("escapes a Host-derived origin that would break out of an attribute", () => {
+    const hostile = new URL('http://a"onmouseover="x/').origin;
+    expect(renderSiteOrigin('<a href="__SITE_ORIGIN__/x">', hostile)).toBe(
+      '<a href="http://a&quot;onmouseover=&quot;x/x">',
+    );
+  });
+});

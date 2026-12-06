@@ -10,6 +10,7 @@ import {
   readLimitedRequestBody,
 } from "../../shared/http/read-limited-body.ts";
 import type { ShortLinkBackend } from "../../shared/short-links/short-link-backend.ts";
+import { rateLimitKey } from "../../shared/http/rate-limit-key.ts";
 
 const MAX_JSON_BODY_BYTES = 16 * 1024;
 export const CONTENT_SECURITY_POLICY =
@@ -92,7 +93,9 @@ export function createPublicRoutes(options: {
   });
 
   app.post("/api/links", async (context) => {
-    const rateLimit = await options.limiter.consume(options.getClientKey(context));
+    const rateLimit = await options.limiter.consume(
+      rateLimitKey(options.getClientKey(context)),
+    );
     if (!rateLimit.allowed) {
       context.header("Retry-After", String(rateLimit.retryAfterSeconds));
       return publicError(context, 429, "rate_limited");

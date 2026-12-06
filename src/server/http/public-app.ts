@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { serveStatic } from "@hono/node-server/serve-static";
 import type { Context, Hono } from "hono";
+import { cacheControlFor } from "./cache-control";
 import type { AppLogger } from "./logger";
 import type { RateLimiter } from "./rate-limiter";
 import { renderIndexHtml, renderSiteOrigin } from "./index-html";
@@ -30,20 +31,6 @@ export function createPublicApp(options: {
   const app = createPublicRoutes(options);
 
   if (options.staticRoot !== undefined) {
-    const setStaticCacheHeader = (path: string, context: Context): void => {
-      if (
-        path === "/" ||
-        path.endsWith("/") ||
-        path.endsWith("/index.html") ||
-        path.endsWith("\\index.html")
-      ) {
-        context.header("Cache-Control", "no-store");
-      } else if (/-[a-zA-Z0-9_-]{8}\.[^/\\]+$/.test(path)) {
-        context.header("Cache-Control", "public, max-age=31536000, immutable");
-      } else {
-        context.header("Cache-Control", "no-cache");
-      }
-    };
     const staticFiles = serveStatic({ root: options.staticRoot });
     // Files that carry absolute URLs use a placeholder so the deployed domain
     // comes from PUBLIC_BASE_URL (or the request origin in local development).
@@ -115,7 +102,7 @@ export function createPublicApp(options: {
     app.get("/index.html", serveIndex);
 
     app.get("*", async (context, next) => {
-      setStaticCacheHeader(context.req.path, context);
+      context.header("Cache-Control", cacheControlFor(context.req.path));
       return staticFiles(context, next);
     });
     app.get("*", serveIndex);

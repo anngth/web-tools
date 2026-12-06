@@ -16,6 +16,8 @@
     "src/shared/short-links/slug.ts",
     "src/shared/short-links/short-link-backend.ts",
     "src/shared/http/read-limited-body.ts",
+    "src/shared/http/rate-limit-key.ts",
+    "src/server/http/cache-control.ts",
     "src/server/http/public-routes.ts",
     "src/server/http/index-html.ts",
     "src/server/http/limits-config.ts",

@@ -61,11 +61,12 @@ function app(options: {
   logger?: AppLogger;
   publicBaseUrl?: string;
   staticRoot?: string;
+  getClientKey?: () => string;
 }) {
   return createPublicApp({
     backend: options.backend ?? backend(),
     publicBaseUrl: options.publicBaseUrl ?? "https://sho.rt",
-    getClientKey: () => "203.0.113.8",
+    getClientKey: options.getClientKey ?? (() => "203.0.113.8"),
     limiter: limiter(),
     logger: options.logger ?? logger(),
     now: () => now,
@@ -297,6 +298,29 @@ describe("createPublicApp", () => {
 
     await expectError(blocked, 429, "rate_limited");
     expect(blocked.headers.get("Retry-After")).toMatch(/^\d+$/);
+  });
+
+  it("counts every address in one IPv6 /64 against the same limit", async () => {
+    let host = 0;
+    const application = app({
+      getClientKey: () => `2001:db8:1:2::${(host += 1).toString(16)}`,
+    });
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await application.request("/api/links", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{",
+      });
+      await expectError(response, 400, "invalid_request");
+    }
+
+    const blocked = await application.request("/api/links", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ destinationUrl: stats.destinationUrl }),
+    });
+    await expectError(blocked, 429, "rate_limited");
   });
 
   it("enforces the byte limit for multibyte UTF-8 and consumes that attempt", async () => {
